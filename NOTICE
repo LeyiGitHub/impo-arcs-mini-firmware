@@ -10,3 +10,5 @@ Font source: https://github.com/google/fonts/blob/2894aab31764f10f29c421bdfd2340
 The expanded SDK bitmap subset is in sdk/assets/status_font.h.
 ListenAI ARCS SDK 0.1.6, AP/boot/resource images and device credentials are not redistributed.
 This is an independent community integration, not an official Impo or ListenAI product.
+
+Robin avatar renderer and its impo_pixel/impo_state headers are reused from the pinned official SDK under Apache-2.0, retaining upstream copyright notices. The optional ARCS grid-allocation patch keeps the upstream rendering algorithm.

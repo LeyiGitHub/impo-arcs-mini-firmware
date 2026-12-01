@@ -103,3 +103,5 @@ ARCS_BASE=/path/to/arcs-sdk-0.1.6 sh upstream/arcs/tests/host/run.sh
 ## 许可证
 
 新增代码采用 MIT；保留的 ListenAI 板级声明采用 Apache-2.0，中文位图字形采用 SIL OFL 1.1。参见 `LICENSE`、`LICENSE-APACHE`、`LICENSE-OFL`、`NOTICE` 及下载的官方 SDK 授权文件。凭据、配对、设备日志、原机备份与用户状态禁止提交。
+
+默认屏幕形象已接入官方 Robin 像素知更鸟，保留中文状态、卡片、倒计时和图片功能；公共绘图接口及验收边界见 [屏幕说明](docs/SCREEN.md#robin-形象)。

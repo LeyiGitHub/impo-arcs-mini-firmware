@@ -9,7 +9,15 @@ listenai_library_sources(src/impo_arcs_mini.c src/impo_arcs_wake_resources.c
                         src/impo_arcs_voice_shell.c src/impo_arcs_reply_probe.c
                         src/impo_arcs_receipt.c src/impo_arcs_companion.c
                         src/impo_arcs_image.c src/impo_arcs_image_decode.c
-                        src/impo_arcs_camera_encode.c)
+                        src/impo_arcs_camera_encode.c src/impo_arcs_avatar.c)
+# Reuse the pinned official renderer; only its two grids move to PSRAM.
+set(IMPO_ROBIN_SOURCE ${CMAKE_CURRENT_SOURCE_DIR}/../../../esp32/avatar/impo_pixel.c)
+set_source_files_properties(${IMPO_ROBIN_SOURCE} PROPERTIES COMPILE_DEFINITIONS IMPO_PIXEL_DYNAMIC_BUFFERS=1)
+listenai_library_sources(${IMPO_ROBIN_SOURCE})
+# Keep the ESP32 UI headers private to these sources: its impo_link.h must
+# never shadow the ARCS Link header used by voice and speech.
+set_source_files_properties(${IMPO_ROBIN_SOURCE} ${CMAKE_CURRENT_SOURCE_DIR}/src/impo_arcs_avatar.c
+    PROPERTIES INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}/../../../esp32/components/impo)
 # 0.1.8's recovery API links boot_flash.c into applications. Its flash-critical
 # section must join the SDK's startup-copied SRAM text, not execute from XIP.
 # The section is absent in 0.1.6; the same relocation is then empty.

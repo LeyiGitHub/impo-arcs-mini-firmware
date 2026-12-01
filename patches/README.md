@@ -21,3 +21,5 @@
 
 
 这些是本项目的社区修正，不代表上游已接受。TLS、WebSocket、Noise、配对、凭据刷新、设备身份和语音上传协议继续使用原 SDK。网络连接质量和实际听测见 `docs/VALIDATION.md`。
+
+- `0033-robin-psram-grids.patch`：为官方 Robin 绘图器增加可选的动态网格分配，ARCS 使用 PSRAM，ESP32 缺省静态网格行为不变。由公共 `impo_arcs_avatar_render()` 初始化和调用。

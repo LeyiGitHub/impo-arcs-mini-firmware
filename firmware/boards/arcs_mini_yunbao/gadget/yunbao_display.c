@@ -77,7 +77,7 @@ static void display_task(void *arg)
         impo_arcs_companion_view(&companion);
         bool animated = state == GADGET_STATUS_LISTENING || state == GADGET_STATUS_THINKING ||
                         state == GADGET_STATUS_SPEAKING || state == GADGET_STATUS_CONNECTING;
-        uint32_t phase = animated ? now/400 : now%5000 >= 4800;
+        uint32_t phase = now / (animated ? 200 : 400);
         bool test = s_color_test, wake = gadget_voice_wakeup_available(), dialogue = gadget_voice_continuous_active();
         if (previous != (int)state || previous_voice != (int)voice.phase || previous_phase != phase || previous_test != test || previous_wake != wake || previous_dialogue != dialogue || previous_revision != companion.revision || previous_image_revision != companion.image_revision || previous_remaining != companion.timer_remaining) {
             yunbao_screen_render_companion(pixels, caps.width, caps.height, state, now, test, wake, dialogue, voice.phase, &companion);

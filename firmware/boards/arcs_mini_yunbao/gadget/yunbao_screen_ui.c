@@ -5,9 +5,10 @@
 #include "yunbao_screen_ui.h"
 #include "impo_product_font.h"
 #include "impo_product_config.h"
+#include "impo_arcs_avatar.h"
 
 #define RGB(r,g,b) ((uint16_t)(((r)>>3)<<11 | ((g)>>2)<<5 | ((b)>>3)))
-#define BG RGB(8,16,24)
+#define BG RGB(0,0,0)
 #define WHITE RGB(235,245,250)
 #define MUTED RGB(112,137,151)
 #define CYAN RGB(66,214,232)
@@ -90,28 +91,26 @@ bool yunbao_screen_render_voice(uint16_t *p, unsigned width, unsigned height,
     bool warn = st == GADGET_STATUS_UNPAIRED || st == GADGET_STATUS_CONNECTING ||
                 st == GADGET_STATUS_OFFLINE || st == GADGET_STATUS_LOW_BATTERY;
     uint16_t accent = warn ? AMBER : st == GADGET_STATUS_SPEAKING ? GREEN : CYAN;
-    bool blink = ms % 5000 >= 4800;
-    int look = st == GADGET_STATUS_THINKING ? ((int)((ms/500)%3)-1)*5 : 0;
-    text(p, IMPO_SCREEN_TITLE, 14, WHITE);
-    for (int eye = 0; eye < 2; eye++) {
-        int x = eye ? 165 : 75;
-        if (blink || st == GADGET_STATUS_OFFLINE) {
-            rect(p, x-20, 105, 40, 6, accent);
-        } else {
-            int ry = st == GADGET_STATUS_LISTENING ? 33 : 28;
-            ellipse(p, x+look, 105, 21, ry, accent);
-            ellipse(p, x+look-6, 94, 5, 7, WHITE);
-        }
+    impo_arcs_avatar_mode_t mode = IMPO_ARCS_AVATAR_IDLE;
+    switch (st) {
+    case GADGET_STATUS_BOOTING: mode = IMPO_ARCS_AVATAR_BOOT; break;
+    case GADGET_STATUS_CONNECTING:
+    case GADGET_STATUS_UPDATING:
+    case GADGET_STATUS_THINKING: mode = IMPO_ARCS_AVATAR_THINKING; break;
+    case GADGET_STATUS_LISTENING: mode = IMPO_ARCS_AVATAR_LISTENING; break;
+    case GADGET_STATUS_SPEAKING: mode = IMPO_ARCS_AVATAR_SPEAKING; break;
+    case GADGET_STATUS_OFFLINE:
+    case GADGET_STATUS_LOW_BATTERY: mode = IMPO_ARCS_AVATAR_ERROR; break;
+    default: break;
     }
-    if (st == GADGET_STATUS_THINKING || st == GADGET_STATUS_CONNECTING) {
-        for (int i = 0; i < 3; i++) ellipse(p, 102+i*18, 151, 3, 3, (ms/400)%3 == (unsigned)i ? WHITE : MUTED);
-    } else if (st == GADGET_STATUS_LISTENING || st == GADGET_STATUS_SPEAKING) {
-        for (int i = 0; i < 9; i++) {
-            int h = 3 + (i*7+(int)(ms/250)*3)%10;
-            rect(p, 85+i*8, 152-h/2, 4, h, accent);
-        }
-    } else {
-        rect(p, 106, 149, 28, 3, accent); rect(p, 101, 144, 4, 5, accent); rect(p, 135, 144, 4, 5, accent);
+    if (voice_phase == IMPO_VOICE_UPLOADING || voice_phase == IMPO_VOICE_WAITING ||
+        voice_phase == IMPO_VOICE_PREPARING) mode = IMPO_ARCS_AVATAR_THINKING;
+    else if (voice_phase == IMPO_VOICE_PLAYING) mode = IMPO_ARCS_AVATAR_SPEAKING;
+    else if (voice_phase == IMPO_VOICE_FAILED) mode = IMPO_ARCS_AVATAR_ERROR;
+    text(p, IMPO_SCREEN_TITLE, 14, WHITE);
+    if (!impo_arcs_avatar_render(p, width, height, 56, 38, 128, mode, ms, 0)) {
+        /* Keep a minimal status face if PSRAM allocation is unavailable. */
+        rect(p, 65, 102, 30, 6, accent); rect(p, 145, 102, 30, 6, accent);
     }
     const char *label = labels[st];
     if (state == GADGET_STATUS_IDLE || state == GADGET_STATUS_THINKING || state == GADGET_STATUS_SPEAKING) {
@@ -176,16 +175,20 @@ bool yunbao_screen_render_companion(uint16_t *p,unsigned width,unsigned height,
     if(!v || test || (state!=GADGET_STATUS_IDLE && state!=GADGET_STATUS_SPEAKING) ||
        phase==IMPO_VOICE_FAILED || phase==IMPO_VOICE_CANCELLING)return true;
     if(v->text[0]) {
-        rect(p,12,65,216,99,BG);card(p,v->text);return true;
+        rect(p,12,38,216,128,BG);card(p,v->text);return true;
     }
     if(v->timer_running) {
-        rect(p,12,65,216,99,BG);char clock[24];
+        rect(p,12,38,216,128,BG);char clock[24];
         unsigned seconds=v->timer_remaining;
         snprintf(clock,sizeof(clock),"%02u:%02u:%02u",seconds/3600,seconds/60%60,seconds%60);
         text(p,clock,88,CYAN);text(p,"倒计时",124,WHITE);return true;
     }
     const char *e=v->expression;if(!*e)return true;
-    rect(p,35,65,170,99,BG);
+    if (!strcmp(e,"happy")) {
+        impo_arcs_avatar_render(p,width,height,56,38,128,IMPO_ARCS_AVATAR_IDLE,ms,1);
+        return true;
+    }
+    rect(p,12,38,216,128,BG);
     bool happy=!strcmp(e,"happy"),sad=!strcmp(e,"sad"),sleepy=!strcmp(e,"sleepy");
     bool surprised=!strcmp(e,"surprised"),curious=!strcmp(e,"curious"),wink=!strcmp(e,"wink");
     for(int eye=0;eye<2;eye++) {
